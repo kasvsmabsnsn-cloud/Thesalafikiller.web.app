@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050714">
+<title>TheSalafikiller</title>
+<style>
+@font-face{font-family:KelmaFont;src:url('file:///android_asset/fonts/kelma_font.ttf') format('truetype')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:KelmaFont,system-ui,sans-serif}
+body{margin:0;background:#050714;color:#fff;overflow-x:hidden;padding-top:78px;padding-bottom:130px}
+button{font:inherit}
+
+/* الخلفية الليلية بأطياف الأزرق والبنفسجي */
+.main-bg{position:fixed;inset:0;z-index:-10;background:radial-gradient(circle at 75% 15%,rgba(56,189,248,.20),transparent 38%),radial-gradient(circle at 20% 55%,rgba(168,85,247,.24),transparent 44%),linear-gradient(145deg,#050714 0%,#090e2c 52%,#140a2b 100%)}
+.main-bg::after{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(5,7,20,.45) 0%,transparent 24%,transparent 78%,rgba(5,7,20,.72) 100%);pointer-events:none}
+
+/* الهيدر العلوي */
+.top-header{position:fixed;top:0;left:0;right:0;z-index:1000;height:68px;display:grid;grid-template-columns:52px 1fr 56px;align-items:center;padding:24px 10px 4px;background:transparent;border:none}
+.top-header::before{content:'';position:fixed;top:0;left:0;right:0;height:132px;z-index:-1;background:linear-gradient(to bottom,rgba(5,7,20,.94) 0%,rgba(5,7,20,.70) 26%,rgba(5,7,20,.38) 50%,rgba(5,7,20,.14) 72%,transparent 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:none;mask-image:linear-gradient(to bottom,black 0%,black 30%,rgba(0,0,0,.72) 52%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,black 0%,black 30%,rgba(0,0,0,.72) 52%,transparent 100%)}
+
+.h-btn{width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:#fff;cursor:pointer;border-radius:14px;transition:.2s}
+.h-btn:active{transform:scale(.9);background:rgba(168,85,247,.16)}
+.refresh-btn{width:54px;height:54px;flex-direction:column;gap:1px;overflow:visible;padding:2px 0}
+.refresh-btn svg{width:23px;height:23px;flex-shrink:0}
+.refresh-hint{font-size:6.5px;line-height:1.2;color:rgba(196,181,253,.62);white-space:nowrap;font-weight:500}
+.h-logo{text-align:center;font-size:clamp(1.15rem,4.5vw,1.38rem);font-weight:900;letter-spacing:-.4px;color:#fff}
+
+/* القائمة الجانبية */
+.drawer-overlay{position:fixed;inset:0;z-index:1100;background:linear-gradient(to bottom,rgba(5,7,20,.72),rgba(5,7,20,.45));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;visibility:hidden;transition:.28s}
+.drawer-overlay.active{opacity:1;visibility:visible}
+.left-drawer{position:fixed;top:0;bottom:0;right:0;left:auto;z-index:1101;width:min(300px,84vw);padding:46px 16px 24px;background:linear-gradient(180deg,rgba(9,13,34,.95) 0%,rgba(9,13,34,.84) 72%,rgba(9,13,34,.65) 100%);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-left:1px solid rgba(168,85,247,.22);box-shadow:-15px 0 50px rgba(0,0,0,.65);transform:translateX(100%);transition:transform .3s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;overflow-y:auto}
+.left-drawer.active{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.drawer-uid{margin:10px 0 15px;padding:12px;border-radius:16px;background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(168,85,247,.18));border:1px solid rgba(168,85,247,.26);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer}
+.drawer-uid-label{font-size:.74rem;color:#94a3b8;margin-bottom:6px}
+.drawer-uid-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.drawer-uid-value{font-family:monospace;font-size:.9rem;color:#e0f2fe;font-weight:900;overflow-wrap:anywhere}
+.drawer-uid-hint{font-size:.66rem;color:#64748b;margin-top:6px}
+.d-item{width:100%;display:flex;align-items:center;gap:12px;padding:11px;margin-top:5px;border-radius:15px;color:#e2e8f0;background:transparent;border:0;text-align:right;cursor:pointer;transition:.2s}
+.d-item:active,.d-item.active-tab{background:rgba(139,92,246,.16);color:#fff}
+.d-ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#7dd3fc;background:rgba(56,189,248,.12);border:1px solid rgba(168,85,247,.25);flex-shrink:0}
+.d-item b{display:block;font-size:.92rem}
+.d-item small{display:block;color:#94a3b8;font-size:.71rem;margin-top:2px}
+
+/* محتوى الصفحة */
+.page{width:100%;max-width:600px;margin:auto;padding:2px 14px 28px}
+.view-section{display:none;animation:fadeIn .25s ease}
+.view-section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{text-align:center;margin-top:4px;margin-bottom:2px}
+.hero-title{margin:0;font-size:clamp(1.24rem,5vw,1.65rem);line-height:1.25;font-weight:900;color:#fff}
+.hero-divider{position:relative;width:100%;height:14px;margin-top:6px;margin-bottom:6px;overflow:hidden}
+.hero-divider:before{content:'';position:absolute;left:50%;top:4px;width:110%;height:22px;transform:translateX(-50%);border-top:1.5px solid rgba(167,139,250,.28);border-radius:50% 50% 0 0/100% 100% 0 0;mask-image:linear-gradient(90deg,transparent 0%,black 24%,black 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,black 24%,black 76%,transparent 100%)}
+
+.sec-label{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:16px 4px 10px;
+  font-size:.76rem;
+  font-weight:800;
+  color:rgba(186,230,253,.78);
+  letter-spacing:.2px;
+}
+.sec-label::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:linear-gradient(to left,rgba(168,85,247,.35),rgba(56,189,248,.15),transparent);
+}
+
+/* مؤشر قوة الحماية: بدون بوردر، طول أقل، سمك أكبر، وظل بنفسجي غامق/سواد بسيط في الأسفل */
+.gauge-zone{
+position:relative;margin-bottom:12px;padding:8px 0 14px;
+border-radius:24px;
+background:linear-gradient(180deg,rgba(10,14,34,0),rgba(24,13,48,.34) 55%,rgba(8,6,18,.78));
+box-shadow:0 18px 34px -12px rgba(4,4,12,.88),inset 0 -18px 24px -14px rgba(88,28,135,.22);
+}
+.arc-stage{position:relative;width:100%;max-width:none;margin:0 auto 4px}
+.arc-svg{width:100%;height:auto;display:block;overflow:visible}
+.arc-center-readout{
+position:absolute;top:72%;left:0;right:0;transform:translateY(-50%);
+display:flex;flex-direction:column;align-items:center;justify-content:center;
+text-align:center;pointer-events:none;margin:0;z-index:2;
+}
+.arc-center-readout strong{
+font-family:system-ui,sans-serif;font-size:1.65rem;line-height:1.1;
+font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#e879f9);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.arc-center-readout span{font-size:.76rem;color:#cbd5e1;margin-top:4px;font-weight:700}
+
+.stats-grid{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:8px;
+  margin-top:8px;
+  padding-top:10px;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.stat-box{
+  min-width:0;
+  padding:6px 4px;
+  border-radius:14px;
+  background:linear-gradient(180deg,rgba(20,16,44,.42) 0%,rgba(9,11,24,.58) 100%);
+  border:1px solid rgba(168,85,247,.14);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  text-align:center;
+}
+.stat-box b{font-family:system-ui,sans-serif;font-size:clamp(.82rem,3.3vw,.94rem);color:#bae6fd;font-weight:900}
+.stat-box span{font-size:clamp(.56rem,2.4vw,.64rem);color:#94a3b8;white-space:nowrap}
+
+/* أزرار الصلاحيات و DNS */
+.btn-list{display:flex;flex-direction:column;gap:11px}
+.ctrl-btn{
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px;
+  border:1px solid transparent;
+  border-radius:20px;
+  color:#fff;
+  cursor:pointer;
+  transition:.22s ease;
+  text-align:right;
+  backdrop-filter:blur(20px) saturate(135%);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.32);
+}
+.ctrl-btn:active{transform:scale(.98)}
+.state-off{background:linear-gradient(155deg,rgba(220,38,38,.16) 0%,rgba(69,10,10,.28) 65%,rgba(45,8,8,.18) 100%);border-color:rgba(248,113,113,.28)}
+.state-off .c-ico{background:rgba(239,68,68,.20);color:#fca5a5;border-color:rgba(248,113,113,.32)}
+.state-off .c-pill{background:rgba(239,68,68,.24);color:#fecaca}
+.state-on{background:linear-gradient(155deg,rgba(56,189,248,.10) 0%,rgba(168,85,247,.12) 55%,rgba(15,23,42,.52) 100%);border-color:rgba(125,211,252,.24)}
+.state-on .c-ico{background:rgba(255,255,255,.11);color:#ffffff;border-color:rgba(255,255,255,.22)}
+.state-on .c-pill{display:none}
+.active-status-box{display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:68px}
+.state-on .active-status-box{display:flex}
+/* سهم الصح أبيض وسميك */
+.active-check-svg{width:26px;height:26px;color:#ffffff}
+.active-status-text{font-size:.66rem;font-weight:800;color:#ffffff;white-space:nowrap}
+
+/* ظل بسيط من بنفسجي غامق وسواد في أسفل كارت DNS Family */
+#btnDns{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 32px -6px rgba(5,4,12,.92),0 8px 24px -4px rgba(76,29,149,.35);
+}
+
+.c-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.c-text{min-width:0;flex:1}
+.c-ico{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;flex-shrink:0}
+.c-title{font-size:clamp(.88rem,3.6vw,.98rem);font-weight:900;display:block;color:#fff;line-height:1.3}
+.c-sub{font-size:clamp(.67rem,2.8vw,.73rem);color:#cbd5e1;display:block;margin-top:3px;opacity:.85;line-height:1.4}
+.c-pill{padding:6px 11px;border-radius:999px;font-size:.71rem;font-weight:800;white-space:nowrap;flex-shrink:0}
+
+/* بطاقة مراقبة الصور والفيديوهات */
+.opt-card{
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  padding:15px 14px;
+  background:linear-gradient(155deg,rgba(24,32,58,.52) 0%,rgba(12,18,34,.44) 62%,rgba(12,18,34,.30) 100%);
+  border:1px solid rgba(148,163,184,.24);
+  margin-bottom:13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:80px;
+  backdrop-filter:blur(20px) saturate(135%);
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+}
+.opt-badge{display:inline-block;margin-right:6px;padding:2px 7px;border-radius:999px;font-size:.62rem;font-weight:800;background:rgba(168,85,247,.22);color:#d8b4fe;border:1px solid rgba(168,85,247,.35);vertical-align:middle}
+.toggle-switch{position:relative;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);cursor:pointer;flex-shrink:0;transition:background .25s ease,border-color .25s ease}
+.toggle-switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#e2e8f0;box-shadow:0 2px 6px rgba(0,0,0,.45);transition:transform .25s cubic-bezier(.22,1,.36,1),background .25s ease}
+.toggle-switch.on{background:linear-gradient(90deg,#38bdf8,#a855f7);border-color:#c4b5fd}
+.toggle-switch.on .knob{transform:translateX(24px);background:#ffffff}
+
+.srv-card{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(22,31,62,.52) 0%,rgba(15,23,42,.42) 65%,rgba(15,23,42,.28) 100%);border:1px solid rgba(168,85,247,.24);border-radius:20px;padding:16px 14px;margin-bottom:13px;backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%)}
+.srv-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.srv-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#7dd3fc;background:rgba(56,189,248,.14);border:1px solid rgba(168,85,247,.26);flex-shrink:0}
+.srv-card h3{margin:0;font-size:1.02rem;font-weight:900;color:#fff}
+.srv-tag{font-size:.7rem;color:#c4b5fd;display:block;margin-top:2px}
+.srv-card p{margin:0 0 10px;font-size:.82rem;color:#cbd5e1;line-height:1.65}
+.srv-quote{background:rgba(255,255,255,.04);border-right:2px solid #a78bfa;padding:8px 10px;border-radius:8px;font-size:.76rem;color:#94a3b8;line-height:1.6;margin-bottom:12px}
+.srv-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,rgba(56,189,248,.22),rgba(168,85,247,.26));border:1px solid rgba(168,85,247,.38);color:#e0f2fe;font-weight:800;font-size:.82rem;cursor:pointer}
+
+/* شريط التنقل العائم */
+.floating-nav-wrap{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:900;
+  display:flex;
+  justify-content:center;
+  padding:18px 16px calc(14px + env(safe-area-inset-bottom));
+  pointer-events:none;
+}
+.floating-nav-wrap::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to top,rgba(5,7,20,.96) 0%,rgba(5,7,20,.72) 45%,rgba(5,7,20,.22) 78%,transparent 100%);
+  pointer-events:none;
+  z-index:-1;
+}
+
+.floating-nav{
+  pointer-events:auto;
+  position:relative;
+  width:100%;
+  max-width:440px;
+  border-radius:999px;
+  background:linear-gradient(180deg,rgba(20,27,56,.86) 0%,rgba(11,15,36,.94) 100%);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+  border:1px solid rgba(167,139,250,.28);
+  box-shadow:0 12px 34px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.18);
+  padding:8px 10px;
+  user-select:none;
+  touch-action:pan-y;
+}
+
+.nav-track{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  align-items:end;
+}
+
+.nav-indicator{
+  position:absolute;
+  left:0;
+  top:0;
+  width:42px;
+  height:42px;
+  border-radius:999px;
+  background:#ffffff;
+  border:1.5px solid rgba(124,58,237,.3);
+  box-shadow:0 6px 18px rgba(124,58,237,.45);
+  z-index:1;
+  pointer-events:none;
+  will-change:transform,width,height;
+  transition:
+    transform .42s cubic-bezier(.34,1.45,.64,1),
+    width .32s cubic-bezier(.34,1.45,.64,1),
+    height .32s cubic-bezier(.34,1.45,.64,1);
+}
+
+.nav-btn{
+  position:relative;
+  z-index:2;
+  background:transparent;
+  border:0;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-end;
+  gap:3px;
+  padding:2px 0;
+  color:rgba(226,232,240,.78);
+  outline:none;
+}
+
+.nav-icon-wrap{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .32s cubic-bezier(.34,1.5,.64,1);
+}
+
+.nav-btn.copy-btn .nav-icon-wrap{
+  width:44px;
+  height:44px;
+}
+
+.nav-btn svg{
+  width:21px;
+  height:21px;
+  stroke:#ffffff;
+  fill:none;
+  stroke-width:2.1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke .25s ease,transform .28s ease;
+}
+
+.nav-btn.copy-btn svg{
+  width:23px;
+  height:23px;
+}
+
+.nav-btn.active .nav-icon-wrap{
+  transform:scale(1.06);
+}
+.nav-btn.active svg{
+  stroke:#6d28d9;
+}
+
+.nav-label{
+  font-size:.65rem;
+  font-weight:800;
+  line-height:1.2;
+  color:rgba(203,213,225,.72);
+  transition:color .25s ease;
+  white-space:nowrap;
+}
+.nav-btn.active .nav-label{
+  color:#ffffff;
+}
+
+#pauseModal{position:fixed;inset:0;z-index:1200;background:linear-gradient(to bottom,rgba(5,7,20,.82),rgba(5,7,20,.65));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-box{width:100%;max-width:360px;background:linear-gradient(155deg,rgba(20,28,56,.92) 0%,rgba(15,23,42,.82) 100%);border:1px solid rgba(168,85,247,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.modal-btn{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;font-size:.9rem;color:#050714;background:#ffffff;margin-top:12px;cursor:pointer}
+.modal-close{width:100%;padding:10px;border:0;border-radius:14px;font-weight:700;font-size:.82rem;color:#94a3b8;background:transparent;margin-top:6px;cursor:pointer}
+
+#bottomUpdateBar{position:fixed;left:14px;right:14px;bottom:104px;z-index:950;display:none;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:linear-gradient(to top,rgba(5,7,20,.94) 0%,rgba(15,23,42,.84) 75%,rgba(15,23,42,.68) 100%);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 35px rgba(0,0,0,.7)}
+#bottomUpdateBar button{border:0;border-radius:12px;padding:9px 14px;background:#fff;color:#050714;font-weight:900;font-size:.8rem;cursor:pointer;white-space:nowrap}
+
+@media(max-width:350px){.c-ico{width:36px;height:36px}.ctrl-btn{padding:12px 11px}}
+</style>
+</head>
+<body>
+
+<div class="main-bg"></div>
+
+<header class="top-header">
+  <button class="h-btn" onclick="toggleDrawer(true)" aria-label="فتح القائمة">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="h-logo">TheSalafikiller</div>
+  <button class="h-btn refresh-btn" onclick="refresh(true)" title="فحص وتحديث الحالة">
+    <svg viewBox="0 0 28 28" fill="none"><circle cx="12" cy="15" r="8.2" stroke="white" stroke-width="1.9"/><path d="M7.8 14.8l3 3.1 9.2-10.1" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="refresh-hint">اضغط للتحديث</span>
+  </button>
+</header>
+
+<div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+
+<aside class="left-drawer" id="leftDrawer">
+  <div class="drawer-head">
+    <div><strong style="font-size:1.1rem">TheSalafikiller</strong><span style="display:block;font-size:.72rem;color:#94a3b8">القائمة الرئيسية</span></div>
+    <button class="h-btn" onclick="toggleDrawer(false)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drawer-uid" onclick="copyDeviceId()">
+    <div class="drawer-uid-label">معرف الجهاز الفريد</div>
+    <div class="drawer-uid-row">
+      <span id="drawerUid" class="drawer-uid-value">...</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </div>
+    <div class="drawer-uid-hint">اضغط هنا لنسخ معرف جهازك</div>
+  </div>
+  <button class="d-item active-tab" id="tabHome" onclick="switchView('home')"><div class="d-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg></div><div><b>الرئيسية</b><small>لوحة الصلاحيات والحماية</small></div></button>
+  <button class="d-item" id="tabServices" onclick="switchView('services')"><div class="d-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div><b>مراجعة الخدمات</b><small>بوابة إزالة الموسيقى والأذكار</small></div></button>
+  <button class="d-item" onclick="openSupport()"><div class="d-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><b>طلب تذكرة للدعم الفني</b><small>تواصل مباشر عبر واتساب</small></div></button>
+  <button class="d-item" onclick="openPauseModal()"><div class="d-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></div><div><b>طلب تعطيل مؤقت</b><small>نسخ المعرف وتقديم سبب واضح</small></div></button>
+  <button class="d-item" id="tabAbout" onclick="switchView('about')"><div class="d-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div><div><b>معلومات عن التطبيق</b><small>فكرة المشروع والإصدار</small></div></button>
+</aside>
+
+<main class="page">
+
+  <section id="view-home" class="view-section active">
+    <section class="hero">
+      <h1 class="hero-title">حماية ذكية تبدأ قبل ظهور المحتوى</h1>
+      <div class="hero-divider"></div>
+    </section>
+
+    <!-- مؤشر قوة الحماية بدون بوردر، طول أقل وسمك أكبر وظل سفلي بنفسجي غامق/سواد -->
+    <div class="gauge-zone">
+      <div class="arc-stage">
+        <svg id="segmentedGaugeSvg" class="arc-svg" viewBox="0 0 360 180" aria-label="مؤشر قوة الحماية"></svg>
+        <div class="arc-center-readout">
+          <strong id="gaugeValue">0%</strong>
+          <span>مستوى الحماية</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><b id="monitorPercent">0%</b><span>خدمة المراقبة</span></div>
+        <div class="stat-box"><b id="networkPercent">0%</b><span>DNS الخاص</span></div>
+        <div class="stat-box"><b id="permissionPercent">0%</b><span>صلاحيات النظام</span></div>
+      </div>
+    </div>
+
+    <!-- الصلاحيات الأساسية (DNS Family أول واحد) -->
+    <div class="btn-list">
+      <button id="btnDns" class="ctrl-btn state-off" onclick="handleDns()">
+        <div class="c-left">
+          <div class="c-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="c-text">
+            <span class="c-title">DNS Family</span>
+            <span class="c-sub">ينسخ العنوان ويفتح إعدادات DNS الخاص تلقائياً</span>
+          </div>
+        </div>
+        <span id="stDns" class="c-pill">غير مفعل</span>
+        <div class="active-status-box">
+          <svg class="active-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="active-status-text">الخدمة مفعّلة</span>
+        </div>
+      </button>
+
+      <button id="btnAdmin" class="ctrl-btn state-off" onclick="handleAdmin()">
+        <div class="c-left">
+          <div class="c-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+          <div class="c-text">
+            <span class="c-title">مسؤول الجهاز</span>
+            <span class="c-sub">إدارة صلاحيات حماية التطبيق ومنع الحذف</span>
+          </div>
+        </div>
+        <span id="stAdmin" class="c-pill">غير مفعل</span>
+        <div class="active-status-box">
+          <svg class="active-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="active-status-text">الخدمة مفعّلة</span>
+        </div>
+      </button>
+
+      <button id="btnBattery" class="ctrl-btn state-off" onclick="handleBattery()">
+        <div class="c-left">
+          <div class="c-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div>
+          <div class="c-text">
+            <span class="c-title">استثناء البطارية</span>
+            <span class="c-sub">تشغيل الحماية في الخلفية بدون توقف</span>
+          </div>
+        </div>
+        <span id="stBattery" class="c-pill">يحتاج سماح</span>
+        <div class="active-status-box">
+          <svg class="active-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="active-status-text">الخدمة مفعّلة</span>
+        </div>
+      </button>
+
+      <button id="btnNotif" class="ctrl-btn state-off" onclick="handleNotif()">
+        <div class="c-left">
+          <div class="c-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div>
+          <div class="c-text">
+            <span class="c-title">صلاحية الإشعارات</span>
+            <span class="c-sub">تلقي تنبيهات الحماية والتحديثات الفورية</span>
+          </div>
+        </div>
+        <span id="stNotif" class="c-pill">غير مسموحة</span>
+        <div class="active-status-box">
+          <svg class="active-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="active-status-text">الخدمة مفعّلة</span>
+        </div>
+      </button>
+
+      <button id="btnService" class="ctrl-btn state-off" onclick="handleService()">
+        <div class="c-left">
+          <div class="c-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg></div>
+          <div class="c-text">
+            <span class="c-title">خدمة المراقبة</span>
+            <span class="c-sub">الخطوة الأخيرة: تفعيل الدرع الأساسي وقفل الإعدادات</span>
+          </div>
+        </div>
+        <span id="stService" class="c-pill">غير مفعلة</span>
+        <div class="active-status-box">
+          <svg class="active-check-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span class="active-status-text">الخدمة مفعّلة</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- قسم الأدوات الإضافية -->
+    <div class="sec-label">أدوات إضافية</div>
+
+    <div class="opt-card">
+      <div class="c-left">
+        <div class="c-ico" style="background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(168,85,247,.18));color:#e0f2fe;border-color:rgba(125,211,252,.28)">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </div>
+        <div class="c-text">
+          <span class="c-title">مراقبة الصور والفيديوهات<span class="opt-badge">تجريبي</span></span>
+          <span class="c-sub">تفعيل اختياري لرصد وحجب المشاهد المخلة بالذكاء الاصطناعي</span>
+        </div>
+      </div>
+      <div id="visualGuardToggle" class="toggle-switch" onclick="toggleVisualGuard()" role="switch" aria-checked="false"><div class="knob"></div></div>
+    </div>
+  </section>
+
+  <section id="view-services" class="view-section">
+    <h2 style="margin:8px 0 14px;font-size:1.3rem">الخدمات والمشاريع الوقفية</h2>
+    <div class="srv-card">
+      <div class="srv-head"><div class="srv-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></div><div><h3>بوابة إزالة الموسيقى</h3><span class="srv-tag">وقف لله تعالى • تنقية فورية مجاناً</span></div></div>
+      <p>أرسل رابط أو فيديو ليتم تمريره على السيرفرات بمراحل تنقية وعزل الموسيقى بالذكاء الاصطناعي، وتستلم الفيديو صافياً بدون أي موسيقى.</p>
+      <div class="srv-quote">قال رسول الله صلى الله عليه وسلم: «ليكونن من أمتي أقوام يستحلون الحر والحرير والخمر والمعازف».</div>
+      <button class="srv-btn" onclick="openExternal('https://wa.me/201290067369')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg><span>البدء الآن (رابط مباشر)</span></button>
+    </div>
+    <div class="srv-card">
+      <div class="srv-head"><div class="srv-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div><div><h3>لوحة تحكم الأذكار عبر واتساب</h3><span class="srv-tag">إرسال دوري كل 12 ساعة</span></div></div>
+      <p>لوحة تحكم تتيح لك إرسال أذكار وآيات قرآنية لأرقام تحددها بنفسك وتعمل تلقائياً بشكل دوري كل 12 ساعة. شارك في الخير واحتسب الأجر عند الله.</p>
+      <button class="srv-btn" onclick="openExternal('https://thesalafikiller.web.app/azkar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span>فتح لوحة الأذكار</span></button>
+    </div>
+  </section>
+
+  <section id="view-about" class="view-section">
+    <div class="srv-card">
+      <div class="srv-head"><div class="srv-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><h3>TheSalafikiller</h3><span class="srv-tag">نظام الحماية المتكامل</span></div></div>
+      <p>نظام حماية مصمم للمساعدة في حماية الجهاز من المحتوى الضار عبر دمج خدمة الوصول وفلترة الشبكة.<br><br>﴿ وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا ﴾</p>
+      <div style="font-size:.76rem;color:#64748b">الإصدار الحالي: v1.0 | Encryption protected by Omar Abdel Tawab Saleh</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- شريط التنقل العائم -->
+<div class="floating-nav-wrap">
+  <nav class="floating-nav" aria-label="التنقل السفلي">
+    <div class="nav-track" id="navTrack">
+      <div class="nav-indicator" id="navIndicator"></div>
+
+      <button class="nav-btn active" id="bnav-home" data-view="home" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5H10v-5h4v5h3.5A1.5 1.5 0 0 0 19 19V9.5"/></svg>
+        </span>
+        <span class="nav-label">الهوم</span>
+      </button>
+
+      <button class="nav-btn" id="bnav-services" data-view="services" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        </span>
+        <span class="nav-label">الأقسام</span>
+      </button>
+
+      <button class="nav-btn copy-btn" id="bnav-copy" data-action="copy-id" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </span>
+        <span class="nav-label">نسخ الـ ID</span>
+      </button>
+
+      <button class="nav-btn" id="bnav-about" data-view="about" type="button">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="nav-label">الإعدادات</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div id="pauseModal">
+  <div class="modal-box">
+    <div style="font-size:1.1rem;font-weight:900;color:#e2e8f0;margin-bottom:8px">طلب تعطيل مؤقت</div>
+    <p style="font-size:.86rem;color:#cbd5e1;line-height:1.6;margin:0">تم نسخ معرف جهازك (<b id="modalUid" style="color:#c084fc"></b>) تلقائياً.<br>يرجى تقديم <b>سبب واضح</b> عند التواصل مع الدعم الفني.</p>
+    <button class="modal-btn" onclick="sendPauseWhatsApp()">إرسال الطلب عبر واتساب</button>
+    <button class="modal-close" onclick="closePauseModal()">إغلاق</button>
+  </div>
+</div>
+
+<div id="bottomUpdateBar">
+  <div><div style="font-weight:900;font-size:.88rem">يتوفر تحديث جديد للتطبيق</div><div id="updText" style="font-size:.74rem;color:#cbd5e1"></div></div>
+  <button onclick="downloadUpdate()">تحديث الآن</button>
+</div>
+
+<script>
+var st={service:false,dns:false,admin:false,battery:false,notifications:false,paused:false,visualGuard:false};
+var updateUrl='';
+var currentView='home';
+var copyReturnTimer=null;
+
+function bridgeCall(method,args,fallback){
+  try{if(window.AndroidBridge&&typeof AndroidBridge[method]==='function'){return AndroidBridge[method].apply(AndroidBridge,args||[]);}}catch(e){}
+  if(typeof fallback==='function')return fallback();
+  return null;
+}
+
+function toggleDrawer(open){
+  document.getElementById('leftDrawer').classList.toggle('active',open);
+  document.getElementById('drawerOverlay').classList.toggle('active',open);
+}
+
+function moveNavIndicator(btn, immediate){
+  var track=document.getElementById('navTrack');
+  var ind=document.getElementById('navIndicator');
+  if(!track||!ind||!btn)return;
+
+  var iconWrap=btn.querySelector('.nav-icon-wrap');
+  var tRect=track.getBoundingClientRect();
+  var iRect=iconWrap.getBoundingClientRect();
+  var size=iRect.width;
+  var x=(iRect.left - tRect.left);
+  var y=(iRect.top - tRect.top);
+
+  if(immediate)ind.style.transition='none';
+
+  ind.style.width=size+'px';
+  ind.style.height=size+'px';
+  ind.style.transform='translate3d('+x+'px,'+y+'px,0)';
+
+  if(immediate){
+    requestAnimationFrame(function(){ind.style.transition='';});
+  }
+}
+
+function setBottomNavActive(btn){
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  if(btn){
+    btn.classList.add('active');
+    moveNavIndicator(btn,false);
+  }
+}
+
+function switchView(name){
+  currentView=name;
+  document.querySelectorAll('.view-section').forEach(function(el){el.classList.remove('active');});
+  var sec=document.getElementById('view-'+name);
+  if(sec)sec.classList.add('active');
+
+  document.querySelectorAll('.d-item').forEach(function(el){el.classList.remove('active-tab');});
+  var tab=document.getElementById('tab'+name.charAt(0).toUpperCase()+name.slice(1));
+  if(tab)tab.classList.add('active-tab');
+
+  var bBtn=document.getElementById('bnav-'+name);
+  if(bBtn)setBottomNavActive(bBtn);
+
+  toggleDrawer(false);
+}
+
+(function initBottomNav(){
+  var track=document.getElementById('navTrack');
+  var btns=Array.from(document.querySelectorAll('.nav-btn'));
+  var dragging=false;
+  var lastHovered=null;
+
+  function triggerBtn(btn){
+    if(copyReturnTimer){clearTimeout(copyReturnTimer);copyReturnTimer=null;}
+    if(btn.dataset.action==='copy-id'){
+      setBottomNavActive(btn);
+      copyDeviceId();
+      copyReturnTimer=setTimeout(function(){
+        var backBtn=document.getElementById('bnav-'+currentView);
+        if(backBtn)setBottomNavActive(backBtn);
+      },900);
+    }else if(btn.dataset.view){
+      switchView(btn.dataset.view);
+    }
+  }
+
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(){triggerBtn(btn);});
+  });
+
+  track.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    dragging=true;
+    lastHovered=null;
+  });
+
+  window.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var hit=btns.find(function(b){
+      var r=b.getBoundingClientRect();
+      return e.clientX>=r.left && e.clientX<=r.right;
+    });
+    if(hit && hit!==lastHovered){
+      lastHovered=hit;
+      setBottomNavActive(hit);
+    }
+  });
+
+  window.addEventListener('pointerup',function(){
+    if(dragging && lastHovered){
+      triggerBtn(lastHovered);
+    }
+    dragging=false;
+    lastHovered=null;
+  });
+
+  window.addEventListener('resize',function(){
+    var active=document.querySelector('.nav-btn.active');
+    if(active)moveNavIndicator(active,true);
+  });
+})();
+
+/* قوس مقسّم أزرق فاتح -> بنفسجي، طول أقل وسمك أكبر */
+function renderSegmentedArc(score) {
+  var svg = document.getElementById('segmentedGaugeSvg');
+  if (!svg) return;
+
+  var cx=180, cy=164;
+  var rOuter=158, rInner=108;
+  var segments=20, startDeg=180, gapDeg=2.4;
+  var segSpan=(180-gapDeg*(segments-1))/segments;
+
+  var activeCount=Math.round(
+    Math.max(0,Math.min(100,score))/100*segments
+  );
+
+  function polar(cx,cy,r,deg){
+    var rad=deg*Math.PI/180;
+    return {x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)};
+  }
+
+  function lerpColor(a,b,t){
+    t=Math.max(0,Math.min(1,t));
+    return 'rgb('+
+      Math.round(a[0]+(b[0]-a[0])*t)+','+
+      Math.round(a[1]+(b[1]-a[1])*t)+','+
+      Math.round(a[2]+(b[2]-a[2])*t)+')';
+  }
+
+  var c1=[56,189,248], c2=[129,140,248], c3=[168,85,247];
+  var html='';
+
+  for(var i=0;i<segments;i++){
+    var a1=startDeg+i*(segSpan+gapDeg);
+    var a2=a1+segSpan;
+    var p1=polar(cx,cy,rOuter,a1);
+    var p2=polar(cx,cy,rOuter,a2);
+    var p3=polar(cx,cy,rInner,a2);
+    var p4=polar(cx,cy,rInner,a1);
+
+    var d='M '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+
+      ' A '+rOuter+' '+rOuter+' 0 0 1 '+
+      p2.x.toFixed(2)+' '+p2.y.toFixed(2)+
+      ' L '+p3.x.toFixed(2)+' '+p3.y.toFixed(2)+
+      ' A '+rInner+' '+rInner+' 0 0 0 '+
+      p4.x.toFixed(2)+' '+p4.y.toFixed(2)+' Z';
+
+    var fill='rgba(255,255,255,0.08)', opacity='0.5';
+
+    if(i<activeCount){
+      var ratio=i/(segments-1);
+      fill=ratio<0.5?
+        lerpColor(c1,c2,ratio*2):
+        lerpColor(c2,c3,(ratio-0.5)*2);
+      opacity='1';
+    }
+
+    html+='<path d="'+d+'" fill="'+fill+'" opacity="'+opacity+'"/>';
+  }
+
+  svg.innerHTML=html;
+}
+
+
+function setCard(btnId,pillId,active,offT){
+  var b=document.getElementById(btnId),p=document.getElementById(pillId);
+  if(!b)return;
+  b.className='ctrl-btn '+(active?'state-on':'state-off');
+  if(!active&&p)p.textContent=offT;
+}
+function syncVisualToggle(){
+  var el=document.getElementById('visualGuardToggle');
+  if(!el)return;
+  el.classList.toggle('on',!!st.visualGuard);
+  el.setAttribute('aria-checked',!!st.visualGuard);
+}
+function toggleVisualGuard(){
+  st.visualGuard=!st.visualGuard;
+  syncVisualToggle();
+  bridgeCall('setVisualGuardEnabled',[st.visualGuard]);
+}
+function updateGauge(){
+  var items=[!!st.service,!!st.dns,!!st.admin,!!st.battery,!!st.notifications];
+  var active=items.filter(Boolean).length,total=items.length;
+  var score=Math.round(active/total*100);
+  renderSegmentedArc(score);
+  document.getElementById('gaugeValue').textContent=score+'%';
+  document.getElementById('monitorPercent').textContent=st.service?'100%':'0%';
+  document.getElementById('networkPercent').textContent=st.dns?'100%':'0%';
+  var permissionCount=[st.admin,st.battery,st.notifications].filter(Boolean).length;
+  document.getElementById('permissionPercent').textContent=Math.round(permissionCount/3*100)+'%';
+}
+function refresh(manual){
+  try{
+    if(window.AndroidBridge){
+      var uid=AndroidBridge.getUserId();
+      document.getElementById('drawerUid').textContent=uid;
+      st=JSON.parse(AndroidBridge.getSystemStatus());
+    }
+    setCard('btnService','stService',st.service,'غير مفعلة');
+    setCard('btnDns','stDns',st.dns,'غير مفعل');
+    setCard('btnAdmin','stAdmin',st.admin,'غير مفعل');
+    setCard('btnBattery','stBattery',st.battery,'يحتاج سماح');
+    setCard('btnNotif','stNotif',st.notifications,'غير مسموحة');
+    syncVisualToggle();
+    updateGauge();
+    if(window.AndroidBridge){
+      var cUrl=AndroidBridge.getCachedUpdateUrl();
+      if(cUrl)showUpdate(cUrl,AndroidBridge.getCachedUpdateMsg());
+      if(manual)AndroidBridge.showToast('تم تحديث الحالة والمزامنة');
+    }
+  }catch(e){}
+}
+function liveMonitor(){
+  try{
+    if(!window.AndroidBridge)return;
+    var latest=JSON.parse(AndroidBridge.getSystemStatus());
+    st=latest;
+    setCard('btnService','stService',st.service,'غير مفعلة');
+    setCard('btnDns','stDns',st.dns,'غير مفعل');
+    setCard('btnAdmin','stAdmin',st.admin,'غير مفعل');
+    setCard('btnBattery','stBattery',st.battery,'يحتاج سماح');
+    setCard('btnNotif','stNotif',st.notifications,'غير مسموحة');
+    syncVisualToggle();
+    updateGauge();
+  }catch(e){}
+}
+function handleDns(){
+  if(st.dns){
+    bridgeCall('showToast',['تم التفعيل بنجاح']);
+  }else{
+    bridgeCall('copyDnsFamily',[]);
+    setTimeout(function(){
+      bridgeCall('openPrivateDnsSettings',[]);
+    },450);
+  }
+}
+function handleService(){if(st.service)bridgeCall('showToast',['خدمة المراقبة مفعّلة بنجاح']);else bridgeCall('activateProtection',[]);}
+function handleAdmin(){if(st.admin)bridgeCall('showToast',['مسؤول الجهاز مفعّل بنجاح']);else bridgeCall('requestDeviceAdmin',[]);}
+function handleBattery(){if(st.battery)bridgeCall('showToast',['استثناء البطارية مفعّل بنجاح']);else bridgeCall('requestBatteryExemption',[]);}
+function handleNotif(){if(st.notifications)bridgeCall('showToast',['الإشعارات مفعّلة بنجاح']);else bridgeCall('requestNotificationPermission',[]);}
+function openExternal(url){if(window.AndroidBridge)bridgeCall('openUrl',[url]);else window.open(url,'_blank','noopener');}
+function openSupport(){toggleDrawer(false);openExternal('https://wa.me/201202763155');}
+function copyDeviceId(){bridgeCall('copyUserId',[]);}
+function openPauseModal(){toggleDrawer(false);bridgeCall('requestPauseSupport',[]);document.getElementById('modalUid').textContent=window.AndroidBridge?AndroidBridge.getUserId():'';document.getElementById('pauseModal').style.display='flex';}
+function closePauseModal(){document.getElementById('pauseModal').style.display='none';}
+function sendPauseWhatsApp(){var uid=window.AndroidBridge?AndroidBridge.getUserId():'';var txt=encodeURIComponent('السلام عليكم، أطلب تعطيلاً مؤقتاً للخدمة.\nمعرف جهازي: '+uid+'\nالسبب: ');openExternal('https://wa.me/201202763155?text='+txt);closePauseModal();}
+function showUpdate(url,msg){updateUrl=url;document.getElementById('updText').textContent=msg||'';document.getElementById('bottomUpdateBar').style.display='flex';}
+function downloadUpdate(){var target=updateUrl||(window.AndroidBridge?AndroidBridge.getCachedUpdateUrl():'');if(target)openExternal(target);}
+
+window.onload=function(){
+  refresh(false);
+  liveMonitor();
+  var active=document.querySelector('.nav-btn.active');
+  if(active)moveNavIndicator(active,true);
+};
+window.onfocus=function(){liveMonitor();};
+document.addEventListener('visibilitychange',function(){if(!document.hidden)liveMonitor();});
+setInterval(function(){if(!document.hidden)liveMonitor();},700);
+</script>
+</body>
+</html>
