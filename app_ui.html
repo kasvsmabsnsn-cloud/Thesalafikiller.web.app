@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -6,10 +5,153 @@
 <meta name="theme-color" content="#050714">
 <title>TheSalafikiller</title>
 <style>
-@font-face{font-family:KelmaFont;src:url('file:///android_asset/fonts/kelma_font.ttf') format('truetype')}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:KelmaFont,system-ui,sans-serif}
+@font-face{
+  font-family:TajawalBold;
+  src:url('file:///android_asset/fonts/tajawal_bold.ttf') format('truetype');
+  font-weight:100 900;
+  font-style:normal;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:TajawalBold,system-ui,sans-serif}
 body{margin:0;background:#050714;color:#fff;overflow-x:hidden;padding-top:78px;padding-bottom:130px}
 button{font:inherit}
+
+/* الواجهة الترحيبية التحذيرية (متطابقة مع خلفية التطبيق + ألوان بيضاء موحدة) */
+.welcome-overlay{
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  background:
+    radial-gradient(circle at 75% 15%,rgba(56,189,248,.20),transparent 38%),
+    radial-gradient(circle at 20% 55%,rgba(168,85,247,.24),transparent 44%),
+    linear-gradient(145deg,#050714 0%,#090e2c 52%,#140a2b 100%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:26px 14px calc(26px + env(safe-area-inset-bottom));
+  overflow-y:auto;
+  opacity:1;
+  visibility:visible;
+  transition:opacity .32s ease,visibility .32s ease;
+}
+.welcome-overlay.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.welcome-box{
+  width:100%;
+  max-width:540px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  margin:auto;
+}
+.welcome-ico{
+  width:56px;
+  height:56px;
+  margin-bottom:12px;
+  color:#ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.welcome-ico svg{
+  width:100%;
+  height:100%;
+}
+/* العنوان العلوي: خط بولد صغير */
+.welcome-title{
+  margin:0 0 22px;
+  font-size:clamp(.9rem,3.5vw,1.02rem);
+  font-weight:900;
+  letter-spacing:.2px;
+  color:rgba(255,255,255,.78);
+}
+/* التنبيهات الأساسية: بولد عريض أبيض موحد بملء الشاشة */
+.welcome-body{
+  width:100%;
+  margin:0 0 18px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.welcome-body p{
+  margin:0;
+  width:100%;
+  font-size:clamp(1.06rem,4.4vw,1.26rem);
+  font-weight:900;
+  line-height:1.58;
+  color:#ffffff;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.welcome-body p:last-child{
+  padding-bottom:0;
+  border-bottom:none;
+}
+/* سطرين بخط خافت أسفل التنبيهات */
+.welcome-muted{
+  width:100%;
+  margin:0 0 28px;
+  font-size:clamp(.78rem,3.1vw,.86rem);
+  font-weight:700;
+  line-height:1.68;
+  color:rgba(255,255,255,.52);
+}
+/* الأزرار: عرضها أقل بوضوح من عرض الكلام */
+.welcome-actions{
+  width:70%;
+  max-width:240px;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.w-btn-primary{
+  width:100%;
+  min-height:48px;
+  padding:12px 14px;
+  border:0;
+  border-radius:15px;
+  background:#ffffff;
+  color:#050714;
+  font-size:.88rem;
+  font-weight:900;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:transform .16s ease,opacity .16s ease;
+}
+.w-btn-primary:active{
+  transform:scale(.97);
+  opacity:.9;
+}
+.w-btn-secondary{
+  width:100%;
+  min-height:48px;
+  padding:12px 14px;
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:15px;
+  background:rgba(255,255,255,.06);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  color:#ffffff;
+  font-size:.86rem;
+  font-weight:800;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:transform .16s ease,background .16s ease;
+}
+.w-btn-secondary:active{
+  transform:scale(.97);
+  background:rgba(255,255,255,.14);
+}
 
 /* الخلفية الليلية بأطياف الأزرق والبنفسجي */
 .main-bg{position:fixed;inset:0;z-index:-10;background:radial-gradient(circle at 75% 15%,rgba(56,189,248,.20),transparent 38%),radial-gradient(circle at 20% 55%,rgba(168,85,247,.24),transparent 44%),linear-gradient(145deg,#050714 0%,#090e2c 52%,#140a2b 100%)}
@@ -71,7 +213,7 @@ button{font:inherit}
   background:linear-gradient(to left,rgba(168,85,247,.35),rgba(56,189,248,.15),transparent);
 }
 
-/* مؤشر قوة الحماية: بدون بوردر، طول أقل، سمك أكبر، وظل بنفسجي غامق/سواد بسيط في الأسفل */
+/* مؤشر قوة الحماية: مربعات أعرض وأسمك */
 .gauge-zone{
 position:relative;margin-bottom:12px;padding:8px 0 14px;
 border-radius:24px;
@@ -81,12 +223,12 @@ box-shadow:0 18px 34px -12px rgba(4,4,12,.88),inset 0 -18px 24px -14px rgba(88,2
 .arc-stage{position:relative;width:100%;max-width:none;margin:0 auto 4px}
 .arc-svg{width:100%;height:auto;display:block;overflow:visible}
 .arc-center-readout{
-position:absolute;top:72%;left:0;right:0;transform:translateY(-50%);
+position:absolute;top:75%;left:0;right:0;transform:translateY(-50%);
 display:flex;flex-direction:column;align-items:center;justify-content:center;
 text-align:center;pointer-events:none;margin:0;z-index:2;
 }
 .arc-center-readout strong{
-font-family:system-ui,sans-serif;font-size:1.65rem;line-height:1.1;
+font-family:system-ui,sans-serif;font-size:1.72rem;line-height:1.1;
 font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#e879f9);
 -webkit-background-clip:text;-webkit-text-fill-color:transparent;
 }
@@ -149,11 +291,9 @@ font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#e879f9);
 .state-on .c-pill{display:none}
 .active-status-box{display:none;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex-shrink:0;min-width:68px}
 .state-on .active-status-box{display:flex}
-/* سهم الصح أبيض وسميك */
 .active-check-svg{width:26px;height:26px;color:#ffffff}
 .active-status-text{font-size:.66rem;font-weight:800;color:#ffffff;white-space:nowrap}
 
-/* ظل بسيط من بنفسجي غامق وسواد في أسفل كارت DNS Family */
 #btnDns{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 32px -6px rgba(5,4,12,.92),0 8px 24px -4px rgba(76,29,149,.35);
 }
@@ -339,6 +479,39 @@ font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#e879f9);
 </head>
 <body>
 
+<!-- الواجهة الترحيبية التحذيرية -->
+<div id="welcomeOverlay" class="welcome-overlay">
+  <div class="welcome-box">
+    <div class="welcome-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13.5"/>
+        <circle cx="12" cy="17.2" r="1" fill="#ffffff" stroke="none"/>
+      </svg>
+    </div>
+
+    <h1 class="welcome-title">تنبيه هام قبل البدء</h1>
+
+    <div class="welcome-body">
+      <p>بعد تثبيت وتفعيل التطبيق لن تتمكن من حذفه أو إلغاء تثبيته، ولا التواصل مع الدعم لإيقاف التطبيق عنك. ربنا يتقبل منا ومنكم إن شاء الله.</p>
+      <p>إذا كنت تحتاج نسخة مخصصة لك تمنع أو تحجب تطبيقات معينة لا تستطيع فتحها، يمكنك التواصل مع الدعم الرئيسي وسنصمم لك نسخة مجانية بإذن الله.</p>
+    </div>
+
+    <p class="welcome-muted">وإذا أحببت المشاركة معنا في تطوير التطبيق أو لديك فكرة جديدة، أو اكتشفت أي طريقة أو ثغرة لحذف التطبيق، تواصل مع الدعم لنغلقها واحتسب ذلك في ميزان حسناتك.</p>
+
+    <div class="welcome-actions">
+      <button type="button" class="w-btn-primary" onclick="dismissWelcome()">
+        <span>البدء في تفعيل التطبيق</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <button type="button" class="w-btn-secondary" onclick="openSupport()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>التواصل مع الفريق</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="main-bg"></div>
 
 <header class="top-header">
@@ -382,10 +555,10 @@ font-weight:900;background:linear-gradient(90deg,#7dd3fc,#c4b5fd 55%,#e879f9);
       <div class="hero-divider"></div>
     </section>
 
-    <!-- مؤشر قوة الحماية بدون بوردر، طول أقل وسمك أكبر وظل سفلي بنفسجي غامق/سواد -->
+    <!-- مؤشر قوة الحماية: مربعات أعرض وأسمك -->
     <div class="gauge-zone">
       <div class="arc-stage">
-        <svg id="segmentedGaugeSvg" class="arc-svg" viewBox="0 0 360 180" aria-label="مؤشر قوة الحماية"></svg>
+        <svg id="segmentedGaugeSvg" class="arc-svg" viewBox="0 0 360 186" aria-label="مؤشر قوة الحماية"></svg>
         <div class="arc-center-readout">
           <strong id="gaugeValue">0%</strong>
           <span>مستوى الحماية</span>
@@ -576,6 +749,21 @@ var updateUrl='';
 var currentView='home';
 var copyReturnTimer=null;
 
+function initWelcome(){
+  var ov=document.getElementById('welcomeOverlay');
+  if(!ov)return;
+  try{
+    if(localStorage.getItem('tsk_welcome_seen')==='1'){
+      ov.classList.add('hidden');
+    }
+  }catch(e){}
+}
+function dismissWelcome(){
+  var ov=document.getElementById('welcomeOverlay');
+  if(ov)ov.classList.add('hidden');
+  try{localStorage.setItem('tsk_welcome_seen','1');}catch(e){}
+}
+
 function bridgeCall(method,args,fallback){
   try{if(window.AndroidBridge&&typeof AndroidBridge[method]==='function'){return AndroidBridge[method].apply(AndroidBridge,args||[]);}}catch(e){}
   if(typeof fallback==='function')return fallback();
@@ -690,14 +878,14 @@ function switchView(name){
   });
 })();
 
-/* قوس مقسّم أزرق فاتح -> بنفسجي، طول أقل وسمك أكبر */
+/* قوس مقسّم أزرق فاتح -> بنفسجي، مربعات أعرض وأسمك */
 function renderSegmentedArc(score) {
   var svg = document.getElementById('segmentedGaugeSvg');
   if (!svg) return;
 
-  var cx=180, cy=164;
-  var rOuter=158, rInner=108;
-  var segments=20, startDeg=180, gapDeg=2.4;
+  var cx=180, cy=172;
+  var rOuter=168, rInner=98;
+  var segments=14, startDeg=180, gapDeg=2.6;
   var segSpan=(180-gapDeg*(segments-1))/segments;
 
   var activeCount=Math.round(
@@ -750,7 +938,6 @@ function renderSegmentedArc(score) {
 
   svg.innerHTML=html;
 }
-
 
 function setCard(btnId,pillId,active,offT){
   var b=document.getElementById(btnId),p=document.getElementById(pillId);
@@ -839,6 +1026,7 @@ function showUpdate(url,msg){updateUrl=url;document.getElementById('updText').te
 function downloadUpdate(){var target=updateUrl||(window.AndroidBridge?AndroidBridge.getCachedUpdateUrl():'');if(target)openExternal(target);}
 
 window.onload=function(){
+  initWelcome();
   refresh(false);
   liveMonitor();
   var active=document.querySelector('.nav-btn.active');
